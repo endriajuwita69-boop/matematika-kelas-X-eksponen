@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif: Eksponen Kelas X</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat KaTeX untuk render Matematika -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" xintegrity="sha384-n8MVd4RsNIxGWAVSyyUVzVGPn2AQiSXYDsfoGU1tJRTASLToE07A8BSRQcOtxfB8" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" xintegrity="sha384-XjKyOOlGwcjNTAA9XYXNTsoGNCQGTYaCSVgevCBa/ecgcGgrcleHGVvGNAoHNGSC" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" xintegrity="sha384-+VBxd3r6GAI
+OFDAGO/XRCMKrqTBVYIJPYzV" crossorigin="anonymous"></script>
+    <style>
+        /* Menggunakan font Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Styling tambahan untuk KaTeX */
+        .katex {
+            font-size: 1.1em;
+        }
+        /* Mencegah highlight teks saat tombol diklik cepat */
+        .no-select {
+            -webkit-user-select: none; /* Safari */
+            -moz-user-select: none; /* Firefox */
+            -ms-user-select: none; /* IE10+/Edge */
+            user-select: none; /* Standar */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4" style="font-family: 'Inter', sans-serif;">
+
+    <div id="quiz-container" class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl w-full max-w-2xl">
+        <!-- Header Kuis -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-gray-800">Kuis Eksponen Kelas X</h1>
+                <div id="score-tracker" class="text-lg font-semibold text-blue-600">
+                    Skor: <span id="score-value">0</span>
+                </div>
+            </div>
+            <div id="question-counter" class="text-sm font-medium text-gray-500 mt-1">
+                Soal 1 dari 5
+            </div>
+        </div>
+
+        <!-- Area Soal -->
+        <div id="question-area" class="mb-6">
+            <h2 id="question-text" class="text-xl font-semibold text-gray-700 leading-relaxed">
+                Memuat soal...
+            </h2>
+        </div>
+
+        <!-- Area Opsi Jawaban -->
+        <div id="options-container" class="space-y-3">
+            <!-- Opsi jawaban akan di-generate oleh JavaScript -->
+        </div>
+
+        <!-- Area Pembahasan (Hidden by default) -->
+        <div id="explanation-container" class_name="hidden" class="hidden mt-6">
+            <h3 id="explanation-title" class="text-lg font-bold"></h3>
+            <div id="explanation-text" class="bg-gray-50 p-4 rounded-lg border border-gray-200 text-gray-700 mt-2">
+                <!-- Teks pembahasan akan di-generate oleh JavaScript -->
+            </div>
+        </div>
+
+        <!-- Tombol Navigasi -->
+        <div class="mt-8 text-right">
+            <button id="next-button" class="hidden bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                Lanjut
+            </button>
+        </div>
+    </div>
+
+    <!-- Layar Hasil Akhir (Hidden by default) -->
+    <div id="results-container" class="hidden text-center bg-white p-8 rounded-xl shadow-2xl w-full max-w-md">
+        <h2 class="text-3xl font-bold text-gray-800 mb-4">Kuis Selesai!</h2>
+        <p class="text-xl text-gray-600 mb-6">
+            Skor Akhir Anda:
+            <span id="final-score" class="text-4xl font-extrabold text-blue-600 block mt-2">
+                0 / 5
+            </span>
+        </p>
+        <button id="restart-button" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition-colors duration-200">
+            Ulangi Kuis
+        </button>
+    </div>
+
+    <script>
+        // --- Data Kuis ---
+        const quizData = [
+            {
+                // Soal 1 (C2)
+                question: "Nilai dari $(3^2)^3 \\times 3^{-4}$ adalah...",
+                options: [
+                    { text: "9", correct: true },
+                    { text: "27", correct: false },
+                    { text: "3", correct: false },
+                    { text: "$1/9$", correct: false }
+                ],
+                explanation: `
+                    <p><strong>Langkah 1: Sifat Pangkat dari Pangkat</strong><br>
+                    Gunakan sifat $(a^m)^n = a^{m \\times n}$.<br>
+                    $(3^2)^3 = 3^{2 \\times 3} = 3^6$</p>
+                    <p class="mt-2"><strong>Langkah 2: Sifat Perkalian Eksponen</strong><br>
+                    Gunakan sifat $a^m \\times a^n = a^{m+n}$.<br>
+                    $3^6 \\times 3^{-4} = 3^{6 + (-4)} = 3^{6-4} = 3^2$</p>
+                    <p class="mt-2"><strong>Langkah 3: Hasil Akhir</strong><br>
+                    $3^2 = 9$</p>
+                    <p class="mt-4"><strong>Analisis Opsi Lain:</strong></p>
+                    <ul>
+                        <li><strong>Opsi C (3):</strong> Kesalahan terjadi jika $(3^2)^3$ dihitung sebagai $3^{2+3} = 3^5$, sehingga $3^5 \\times 3^{-4} = 3^1 = 3$.</li>
+                        <li><strong>Opsi D (1/9):</strong> Kesalahan terjadi jika $3^{6-4}$ dihitung sebagai $3^{-2}$.</li>
+                    </ul>
+                `
+            },
+            {
+                // Soal 2 (C2)
+                question: "Bentuk sederhana dari $\\frac{x^5 y^{-2} z}{x^2 y z^{-3}}$ adalah...",
+                options: [
+                    { text: "$\\frac{x^3 z^4}{y^3}$", correct: true },
+                    { text: "$\\frac{x^7 z^{-2}}{y^{-1}}$", correct: false },
+                    { text: "$\\frac{x^3 z^{-2}}{y^3}$", correct: false },
+                    { text: "$\\frac{x^3 y^3}{z^4}$", correct: false }
+                ],
+                explanation: `
+                    <p>Gunakan sifat pembagian eksponen $\\frac{a^m}{a^n} = a^{m-n}$ untuk setiap variabel.</p>
+                    <ul class="list-disc list-inside mt-2">
+                        <li><strong>Untuk x:</strong> $x^{5-2} = x^3$</li>
+                        <li><strong>Untuk y:</strong> $y^{-2-1} = y^{-3}$</li>
+                        <li><strong>Untuk z:</strong> $z^{1-(-3)} = z^{1+3} = z^4$</li>
+                    </ul>
+                    <p class="mt-2">Gabungkan hasilnya: $x^3 y^{-3} z^4$</p>
+                    <p class="mt-2">Gunakan sifat pangkat negatif $a^{-n} = \\frac{1}{a^n}$ untuk $y^{-3}$.</p>
+                    <p class="mt-2">Bentuk akhirnya adalah <strong>$\\frac{x^3 z^4}{y^3}$</strong>.</p>
+                    <p class="mt-4"><strong>Analisis Opsi Lain:</strong></p>
+                    <ul>
+                        <li><strong>Opsi C:</strong> Salah menghitung pangkat $z$, yaitu $1-3 = -2$ (lupa tanda kurung pada $-3$).</li>
+                        <li><strong>Opsi D:</strong> Salah memposisikan $y^3$ dan $z^4$ (bingung dengan aturan pangkat negatif).</li>
+                    </ul>
+                `
+            },
+            {
+                // Soal 3 (C3)
+                question: "Nilai $x$ yang memenuhi persamaan $4^{x+1} = 8^{x-1}$ adalah...",
+                options: [
+                    { text: "5", correct: true },
+                    { text: "3", correct: false },
+                    { text: "2", correct: false },
+                    { text: "1", correct: false }
+                ],
+                explanation: `
+                    <p><strong>Langkah 1: Samakan Basis</strong><br>
+                    Ubah 4 dan 8 menjadi basis yang sama, yaitu 2.<br>
+                    $4 = 2^2$ dan $8 = 2^3$.</p>
+                    <p class="mt-2"><strong>Langkah 2: Substitusi ke Persamaan</strong><br>
+                    $(2^2)^{x+1} = (2^3)^{x-1}$</p>
+                    <p class="mt-2"><strong>Langkah 3: Gunakan Sifat Pangkat</strong><br>
+                    Gunakan sifat $(a^m)^n = a^{m \\times n}$.<br>
+                    $2^{2(x+1)} = 2^{3(x-1)}$<br>
+                    $2^{2x+2} = 2^{3x-3}$</p>
+                    <p class="mt-2"><strong>Langkah 4: Samakan Pangkat</strong><br>
+                    Karena basis sudah sama, samakan pangkatnya.<br>
+                    $2x + 2 = 3x - 3$</p>
+                    <p class="mt-2"><strong>Langkah 5: Selesaikan Aljabar</strong><br>
+                    $2 + 3 = 3x - 2x$<br>
+                    $5 = x$</p>
+                    <p class="mt-4"><strong>Analisis Opsi Lain:</strong></p>
+                    <ul>
+                        <li><strong>Opsi C (2):</strong> Kesalahan umum terjadi jika salah mendistribusikan pangkat, misal $2(x+1)$ menjadi $2x+1$ dan $3(x-1)$ menjadi $3x-1$. Ini akan menghasilkan $2x+1 = 3x-1$, sehingga $x=2$.</li>
+                    </ul>
+                `
+            },
+            {
+                // Soal 4 (C3)
+                question: "Bentuk sederhana dari $\\left( \\frac{a^2 b^{-3} c}{a^{-1} b^2 c^3} \\right)^{-1}$ adalah...",
+                options: [
+                    { text: "$\\frac{b^5 c^2}{a^3}$", correct: true },
+                    { text: "$\\frac{a^3}{b^5 c^2}$", correct: false },
+                    { text: "$\\frac{a^3 b^5}{c^2}$", correct: false },
+                    { text: "$a^3 b^5 c^2$", correct: false }
+                ],
+                explanation: `
+                    <p>Ada dua metode. Keduanya akan memberikan hasil yang sama.</p>
+                    <p class="mt-2"><strong>Metode 1: Sederhanakan Dalam Kurung Dulu</strong></p>
+                    <ol class="list-decimal list-inside ml-4">
+                        <li>Sederhanakan bagian dalam: $\\frac{a^2 b^{-3} c}{a^{-1} b^2 c^3} = a^{2-(-1)} b^{-3-2} c^{1-3} = a^3 b^{-5} c^{-2}$</li>
+                        <li>Terapkan pangkat $-1$: $(a^3 b^{-5} c^{-2})^{-1} = a^{-3} b^5 c^2$</li>
+                        <li>Ubah pangkat negatif: $\\frac{b^5 c^2}{a^3}$</li>
+                    </ol>
+                    <p class="mt-2"><strong>Metode 2: Balik Pecahan Dulu</strong></p>
+                    <ol class="list-decimal list-inside ml-4">
+                        <li>Gunakan sifat $(\\frac{x}{y})^{-1} = \\frac{y}{x}$.<br> $\\left( \\frac{a^{-1} b^2 c^3}{a^2 b^{-3} c} \\right)^{1}$</li>
+                        <li>Sederhanakan: $a^{-1-2} b^{2-(-3)} c^{3-1} = a^{-3} b^{5} c^{2}$</li>
+                        <li>Ubah pangkat negatif: $\\frac{b^5 c^2}{a^3}$</li>
+                    </ol>
+                    <p class="mt-4"><strong>Analisis Opsi Lain:</strong></p>
+                    <ul>
+                        <li><strong>Opsi B:</strong> Ini adalah hasil penyederhanaan bagian *dalam* kurung $\\frac{a^3}{b^5 c^2}$, tetapi lupa menerapkan pangkat $-1$ (membalik).</li>
+                    </ul>
+                `
+            },
+            {
+                // Soal 5 (C3)
+                question: "Suatu populasi bakteri membelah diri menjadi 2 setiap 15 menit. Jika pada pukul 07.00 terdapat 10 bakteri, banyaknya bakteri pada pukul 09.00 adalah...",
+                options: [
+                    { text: "2.560", correct: true },
+                    { text: "1.280", correct: false },
+                    { text: "256", correct: false },
+                    { text: "80", correct: false }
+                ],
+                explanation: `
+                    <p><strong>Langkah 1: Hitung Total Waktu</strong><br>
+                    Dari 07.00 ke 09.00 adalah 2 jam.<br>
+                    Total waktu = $2 \\times 60 = 120$ menit.</p>
+                    <p class="mt-2"><strong>Langkah 2: Hitung Jumlah Periode Pembelahan (n)</strong><br>
+                    Bakteri membelah setiap 15 menit.<br>
+                    $n = \\frac{\\text{Total Waktu}}{\\text{Waktu per Periode}} = \\frac{120}{15} = 8$ kali pembelahan.</p>
+                    <p class="mt-2"><strong>Langkah 3: Hitung Jumlah Akhir Bakteri</strong><br>
+                    Ini adalah barisan geometri dengan:
+                    <ul>
+                        <li>Jumlah awal ($a$) = 10</li>
+                        <li>Rasio ($r$) = 2</li>
+                        <li>Jumlah periode ($n$) = 8</li>
+                    </ul>
+                    Rumus: $U_n = a \\times r^n$<br>
+                    Jumlah akhir = $10 \\times 2^8$<br>
+                    Jumlah akhir = $10 \\times 256 = 2560$</p>
+                    <p class="mt-4"><strong>Analisis Opsi Lain:</strong></p>
+                    <ul>
+                        <li><strong>Opsi C (256):</strong> Ini adalah hasil $2^8$, tetapi lupa dikalikan dengan jumlah bakteri awal (10).</li>
+                        <li><strong>Opsi D (80):</strong> Ini adalah kesalahan jika menghitung secara linear ($10 \\times 8$), bukan eksponensial.</li>
+                    </ul>
+                `
+            }
+        ];
+
+        // --- Variabel State Kuis ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerSelected = false;
+
+        // --- Elemen DOM ---
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const explanationContainer = document.getElementById('explanation-container');
+        const explanationTitle = document.getElementById('explanation-title');
+        const explanationText = document.getElementById('explanation-text');
+        const nextButton = document.getElementById('next-button');
+        const restartButton = document.getElementById('restart-button');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreValue = document.getElementById('score-value');
+        const finalScore = document.getElementById('final-score');
+
+        // --- Fungsi-Fungsi ---
+
+        /**
+         * Memuat pertanyaan dan opsi jawaban saat ini
+         */
+        function loadQuestion() {
+            answerSelected = false;
+            // Sembunyikan area pembahasan
+            explanationContainer.classList.add('hidden');
+            nextButton.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            // Set teks pertanyaan
+            questionText.textContent = currentQuestion.question;
+            
+            // Update counter soal
+            questionCounter.textContent = `Soal ${currentQuestionIndex + 1} dari ${quizData.length}`;
+
+            // Kosongkan opsi sebelumnya
+            optionsContainer.innerHTML = '';
+
+            // Buat tombol untuk setiap opsi
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = `
+                    <span class="mr-3 font-bold text-blue-600">${String.fromCharCode(65 + index)}</span>
+                    <span>${option.text}</span>
+                `;
+                button.className = "w-full text-left p-4 pr-5 rounded-lg border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all duration-200 no-select";
+                button.dataset.correct = option.correct;
+                button.addEventListener('click', () => selectAnswer(button, option.correct));
+                optionsContainer.appendChild(button);
+            });
+
+            // Render Matematika (KaTeX)
+            renderMath();
+        }
+
+        /**
+         * Dipanggil ketika user memilih jawaban
+         */
+        function selectAnswer(selectedButton, isCorrect) {
+            if (answerSelected) return; // Mencegah klik ganda
+            answerSelected = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Nonaktifkan semua tombol
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                const correct = button.dataset.correct === 'true';
+
+                // Tampilkan jawaban benar
+                if (correct) {
+                    button.classList.remove('border-gray-300', 'hover:bg-gray-50', 'hover:border-blue-400');
+                    button.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                }
+            });
+
+            // Update skor dan style tombol yang dipilih
+            if (isCorrect) {
+                score++;
+                scoreValue.textContent = score;
+                // Style sudah di-handle di atas
+            } else {
+                // Style tombol yang dipilih (salah)
+                selectedButton.classList.remove('border-gray-300', 'hover:bg-gray-50', 'hover:border-blue-400');
+                selectedButton.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+            }
+
+            // Tampilkan pembahasan
+            explanationTitle.textContent = isCorrect ? "Jawaban Benar!" : "Jawaban Salah.";
+            explanationTitle.className = isCorrect ? "text-lg font-bold text-green-600" : "text-lg font-bold text-red-600";
+            explanationText.innerHTML = currentQuestion.explanation;
+            explanationContainer.classList.remove('hidden');
+            renderMath(); // Render matematika di dalam pembahasan
+
+            // Tampilkan tombol "Lanjut"
+            if (currentQuestionIndex < quizData.length - 1) {
+                nextButton.textContent = "Lanjut ke Soal Berikutnya";
+            } else {
+                nextButton.textContent = "Lihat Hasil";
+            }
+            nextButton.classList.remove('hidden');
+        }
+
+        /**
+         * Pindah ke soal berikutnya atau tampilkan hasil
+         */
+        function handleNextButton() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /**
+         * Tampilkan layar hasil akhir
+         */
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            finalScore.textContent = `${score} / ${quizData.length}`;
+        }
+
+        /**
+         * Mulai ulang kuis
+         */
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreValue.textContent = 0;
+            resultsContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        /**
+         * Helper untuk render KaTeX
+         */
+        function renderMath() {
+            // Pastikan KaTeX dan auto-render sudah dimuat
+            if (window.katex && window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false},
+                        {left: "\\(", right: "\\)", display: false},
+                        {left: "\\[", right: "\\]", display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+        
+        // --- Event Listeners ---
+        nextButton.addEventListener('click', handleNextButton);
+        restartButton.addEventListener('click', restartQuiz);
+
+        // --- Inisialisasi Kuis ---
+        // Menunggu sebentar agar KaTeX siap
+        document.addEventListener("DOMContentLoaded", () => {
+             // Coba render pertama kali
+             setTimeout(loadQuestion, 100);
+        });
+
+    </script>
+</body>
+</html>
